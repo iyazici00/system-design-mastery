@@ -73,6 +73,11 @@ class GeoIndexTest(unittest.TestCase):
         self.assertEqual(index.nearby(51.4779, -0.0005, 0.2), {"east"})
         self.assertEqual(index.nearby(51.4779, -0.0005, 0.2, include_neighbours=False), set())
 
+    def test_invalid_precision_is_rejected_at_creation(self) -> None:
+        for bad_precision in (0, -2):
+            with self.assertRaises(ValueError):
+                GeoIndex(bad_precision)
+
 
 if __name__ == "__main__":
     unittest.main()

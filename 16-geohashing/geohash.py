@@ -92,6 +92,8 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 class GeoIndex:
     def __init__(self, precision: int) -> None:
+        if precision < 1:
+            raise ValueError(f"precision must be >= 1, got {precision}")
         self.precision = precision
         self._cells: dict[str, list[tuple[str, float, float]]] = defaultdict(list)
         self.examined = 0  # candidates distance-checked by the last search
