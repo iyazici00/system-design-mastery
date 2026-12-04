@@ -32,17 +32,17 @@ class PolicyTest(unittest.TestCase):
         api, doc_id = api_with_doc()
         api.share(ALICE, doc_id, BOB)
         self.assertEqual(api.read(BOB, doc_id), "alice's plan")
-        with self.assertRaises(NotFound):
+        with self.assertRaises(Forbidden):
             api.edit(BOB, doc_id, "hacked")
-        with self.assertRaises(NotFound):
+        with self.assertRaises(Forbidden):
             api.delete(BOB, doc_id)
-        with self.assertRaises(NotFound):
+        with self.assertRaises(Forbidden):
             api.share(BOB, doc_id, ADMIN)
 
     def test_an_admin_may_read_and_delete_in_their_org_but_not_edit(self) -> None:
         api, doc_id = api_with_doc()
         self.assertEqual(api.read(ADMIN, doc_id), "alice's plan")
-        with self.assertRaises(NotFound):
+        with self.assertRaises(Forbidden):
             api.edit(ADMIN, doc_id, "changed")
         api.delete(ADMIN, doc_id)
 
@@ -84,6 +84,14 @@ class HidingTest(unittest.TestCase):
         with self.assertRaises(NotFound):
             api.read(EVE, "zzzz")
 
+    def test_a_reader_gets_403_while_a_stranger_still_gets_404(self) -> None:
+        api, doc_id = api_with_doc(hide_existence=True)
+        api.share(ALICE, doc_id, BOB)
+        with self.assertRaises(Forbidden):
+            api.edit(BOB, doc_id, "new")
+        with self.assertRaises(NotFound):
+            api.edit(EVE, doc_id, "new")
+
 
 class BrokenAPITest(unittest.TestCase):
     def test_without_checks_any_logged_in_user_reads_and_edits_anything(self) -> None:
@@ -120,6 +128,8 @@ class EveryRequestTest(unittest.TestCase):
                 with self.subTest(owner=owner.id, user=user.id, action=action):
                     if expected:
                         endpoint()
+                    elif is_allowed(user, "read", doc):
+                        self.assertRaises(Forbidden, endpoint)
                     else:
                         self.assertRaises(NotFound, endpoint)
 

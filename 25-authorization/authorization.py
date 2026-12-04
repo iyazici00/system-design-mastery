@@ -85,7 +85,7 @@ class DocumentAPI:
         if doc is None:
             raise NotFound(f"no document {doc_id!r}")
         if self.check and not is_allowed(user, action, doc):
-            if self.hide_existence:
+            if self.hide_existence and not is_allowed(user, "read", doc):
                 # Same exception and same message as a missing ID, so a scan learns nothing.
                 raise NotFound(f"no document {doc_id!r}")
             raise Forbidden(f"{user.id} may not {action} {doc_id!r}")

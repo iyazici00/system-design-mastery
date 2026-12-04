@@ -26,7 +26,7 @@ The fix has four parts:
 3. **Check on every request, in one place.** Every endpoint loads documents through one checked function. A new endpoint can't forget the check without visibly going around it. That includes list and search endpoints, which must filter by the same policy.
 4. **Check the company first.** In a system shared by many customers, each customer is a **tenant**. Tenant isolation is the first rule, so no later rule (not even "admin") can cross it.
 
-**404, not 403.** When a user may not see a document, the API can say **403 Forbidden** or pretend it doesn't exist with **404 Not Found**. A 403 confirms that the ID is real, which tells a scanner exactly which IDs to try later. Answering 404 for both makes a forbidden document indistinguishable from a missing one.
+**404, not 403.** When a user may not see a document, the API can say **403 Forbidden** or pretend it doesn't exist with **404 Not Found**. A 403 confirms that the ID is real, which tells a scanner exactly which IDs to try later. Answering 404 for both makes a forbidden document indistinguishable from a missing one. Once a user can already read a document, its existence is no longer secret, so refusing an edit, delete or share answers **403 Forbidden** instead.
 
 **What about random IDs?** [Chapter 05](../05-url-shortener/) showed that random codes can't be found by guessing. They help here too, but they *hide* documents, they don't *protect* them. IDs end up in shared links, emails, screenshots and logs, and anyone holding one can still use it. This chapter's API takes its IDs from chapter 05's generators, so the demo can show both.
 
