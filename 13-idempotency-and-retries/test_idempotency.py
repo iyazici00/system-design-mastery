@@ -38,6 +38,18 @@ class BackoffTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 backoff_delays(*args, jitter=False, rng=random.Random(1))
 
+    def test_long_schedule_caps_without_overflow(self) -> None:
+        jittered = backoff_delays(2000, 0.1, 10, True, random.Random(1))
+        self.assertEqual(len(jittered), 2000)
+        for delay in jittered:
+            self.assertGreaterEqual(delay, 0)
+            self.assertLessEqual(delay, 10)
+
+        deterministic = backoff_delays(2000, 0.1, 10, False, random.Random(1))
+        self.assertEqual(len(deterministic), 2000)
+        self.assertTrue(all(delay <= 10 for delay in deterministic))
+        self.assertEqual(deterministic[-1], 10)
+
 
 class IdempotencyStoreTest(unittest.TestCase):
     def setUp(self) -> None:

@@ -39,9 +39,12 @@ def backoff_delays(attempts: int, base: float, cap: float, jitter: bool,
     if attempts < 0 or base <= 0 or cap < base:
         raise ValueError("need attempts >= 0, base > 0 and cap >= base")
     delays = []
-    for attempt in range(attempts):
-        ceiling = min(cap, base * 2 ** attempt)
+    # Grow the ceiling incrementally and stop at cap; computing `base * 2 ** attempt`
+    # overflows float conversion once `2 ** attempt` exceeds float range (> 1,023).
+    ceiling = base
+    for _ in range(attempts):
         delays.append(rng.uniform(0, ceiling) if jitter else ceiling)
+        ceiling = min(cap, ceiling * 2)
     return delays
 
 
