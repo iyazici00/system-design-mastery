@@ -45,6 +45,8 @@ def encode_base62(number: int) -> str:
 
 
 def decode_base62(code: str) -> int:
+    if not code:
+        raise ValueError("base62 code cannot be empty")
     number = 0
     for char in code:
         position = ALPHABET.find(char)

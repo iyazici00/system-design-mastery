@@ -26,6 +26,10 @@ class Base62Test(unittest.TestCase):
         with self.assertRaises(ValueError):
             decode_base62("ab-c")
 
+    def test_empty_base62_code_raises(self) -> None:
+        with self.assertRaisesRegex(ValueError, "cannot be empty"):
+            decode_base62("")
+
 
 class ShortenerTest(unittest.TestCase):
     def test_a_short_code_resolves_to_its_url(self) -> None:
