@@ -97,6 +97,8 @@ class HashRing:
         two neighbouring virtual nodes of the same server could both "hold a copy", and losing
         that one machine would lose every copy.
         """
+        if count < 1:
+            raise ValueError("replica count must be at least 1")
         if count > len(self._weights):
             raise ValueError(f"asked for {count} nodes but the ring has {len(self._weights)}")
         chosen: list[str] = []
