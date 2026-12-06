@@ -134,6 +134,10 @@ class TailSampler:
     """Decide after a trace is complete: keep every error and every slow trace, plus a few."""
 
     def __init__(self, slow_ms: float, keep_rate: float, rng: random.Random) -> None:
+        if not slow_ms > 0:
+            raise ValueError(f"slow_ms must be > 0, got {slow_ms}")
+        if not 0.0 <= keep_rate <= 1.0:
+            raise ValueError(f"keep_rate must be between 0 and 1, got {keep_rate}")
         self.slow_ms = slow_ms
         self.keep_rate = keep_rate
         self.rng = rng

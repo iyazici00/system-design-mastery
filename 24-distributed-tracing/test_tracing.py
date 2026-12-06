@@ -101,6 +101,18 @@ class Tail(unittest.TestCase):
         self.assertTrue(sampler.keep([span("r", None, 0, 150)]))
         self.assertFalse(sampler.keep([span("r", None, 0, 10)]))
 
+    def test_rejects_bad_settings(self) -> None:
+        for bad_slow in (0, -1, float("nan")):
+            with self.subTest(slow_ms=bad_slow), self.assertRaises(ValueError):
+                TailSampler(slow_ms=bad_slow, keep_rate=0.1, rng=random.Random(1))
+        for bad_rate in (-0.1, 1.5, 5, float("nan")):
+            with self.subTest(keep_rate=bad_rate), self.assertRaises(ValueError):
+                TailSampler(slow_ms=100, keep_rate=bad_rate, rng=random.Random(1))
+
+    def test_accepts_boundary_keep_rates(self) -> None:
+        self.assertEqual(TailSampler(slow_ms=1, keep_rate=0.0, rng=random.Random(1)).keep_rate, 0.0)
+        self.assertEqual(TailSampler(slow_ms=1, keep_rate=1.0, rng=random.Random(1)).keep_rate, 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
